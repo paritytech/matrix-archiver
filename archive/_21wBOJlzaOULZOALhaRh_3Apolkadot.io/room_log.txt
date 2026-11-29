@@ -1,5 +1,5 @@
 # room: #jam:polkadot.io
-# exported: 2026-11-28 03:17 UTC
+# exported: 2026-11-29 03:18 UTC
 2024-04-20 02:08 johnjiao123: 
 2024-04-20 02:09 johnjiao123: 
 2024-05-30 21:48 nradko: Hey everyone,
@@ -14564,3 +14564,33 @@ some uses of this project:
 - we can now prove, in lean, certain aspects of the protocol itself behave the way we’d like
 - since the pvm is modeled, we can similarly prove services behave the way we’d like by making proofs about their compiled pvm code
 - ambitious: a jam node implementation itself can be proven to be correct (compared to the model) [edited]
+  ↳ 2026-11-28 11:46 r2rtnl: In my view, this project could have a significant positive impact on conformance testing across all implementations. However, given the JAM Prize's clean-room requirements, looking at its code or contributing to the project could potentially be considered a breach of the rules.
+
+On the one hand, I'd like to contribute to the project and leverage it to independently test and improve TurboJAM's conformance. On the other hand, until the prize organizers explicitly confirm that this is permitted, I need to be cautious.
+
+I'm not sure who would be best positioned to clarify this on the organizers' side. Perhaps davxy , Basti.await , or Bill | W3F  could point in the right direction?
+  ↳ 2026-11-28 12:07 dave: Cool project. My personal opinion is that collaboration on this kind of thing should be encouraged, so I would hope it isn't considered against the rules. Of course the GP should still be considered the "source of truth", but having a more-or-less direct translation in Lean seems like it could be really useful...
+  ↳ 2026-11-28 12:19 r2rtnl: Theoretically, if there is broad alignment, we could use the Lean definition as the source of truth, thus making the spec executable.
+  ↳ 2026-11-28 12:26 jan: (Disclaimer: this is just my personal opinion)
+
+_If_ we could produce a formal definition of the JAM protocol that is correct, complete and machine-readable, and then be able to reliably\*\* _prove_ that multiple independent implementations follow this definition, then that should become the source-of-truth for the JAM protocol and become an official appendix to the GP, and the GP then should simply become a human readable version of this formal definition.
+
+So I would wholeheartedly support such efforts, and, as long as you'd be actively crosschecking the GP itself across this Lean formalization I would be strongly _against_ these efforts being considered in violation of the JAM prize.
+
+The whole point of the JAM prize is that we want the JAM protocol to be robustly and independently specified -- we do _not_ want to repeat the situation we had with substrate-based Polkadot, where a single implementation was de facto the source of truth hence became the only viable implementation.
+That is why the rules against collusion exist -- it should be possible to look _only_ at the spec (i.e. the GP), and be able to implement a 100% conformant implementation of the JAM protocol.
+But _if_ you suddenly can have a machine-readable formalization of the protocol that can be used to _prove_ vastly different independent implementation as correct, then I think that changes the calculus a little bit.
+
+Anyway, just my three cents.
+
+\*\* -- by "reliably" I mean that no amount of auditing, AI-fueled crosschecking, fuzzing, etc. would be able to find any divergence [edited]
+  ↳ 2026-11-28 12:30 ascriv: I agree with the idea that we’d at least need lean proofs that multiple implementations fit the lean model before making the lean model the source of truth. it also helps that (as far as I know), due to lean’s performance it cannot itself become a viable node, to prevent it becoming the de facto implementation  [edited]
+  ↳ 2026-11-28 12:38 ascriv: at this rate it might be possible to produce these lean proofs of conformance with ai fairly soon, making fuzzing largely obsolete modulo networking and other non consensus critical things [edited]
+  ↳ 2026-11-28 12:46 r2rtnl: I was thinking more of using the executable Lean spec as an oracle for fuzzing to demonstrate the compliance of other implementations. This assumes that the spec itself is too complex (as is the case with most real-world specs) to exhaustively test all possible inputs and thus prove full compliance.
+  ↳ 2026-11-28 12:55 ascriv: in the short term (now), yes this is the main utility https://github.com/jam-conformance/jam-fuzzing/issues/221
+
+https://github.com/ascrivener/jam-lean-target [edited]
+  ↳ 2026-11-28 12:56 ascriv: but within a year i’d wager we can make full conformance proofs in lean [edited]
+  ↳ 2026-11-28 19:24 davxy: JAM Lean has been added to the STF fuzzer target list starting with GP 0.8.1. I'm eager to try it out!
+The tracking issue is the one linked by ascriv
+
