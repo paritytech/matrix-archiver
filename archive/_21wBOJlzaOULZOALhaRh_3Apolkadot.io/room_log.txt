@@ -1,5 +1,5 @@
 # room: #jam:polkadot.io
-# exported: 2026-12-02 03:23 UTC
+# exported: 2026-12-03 03:24 UTC
 2024-04-20 02:08 johnjiao123: 
 2024-04-20 02:09 johnjiao123: 
 2024-05-30 21:48 nradko: Hey everyone,
@@ -14594,3 +14594,15 @@ https://github.com/ascrivener/jam-lean-target [edited]
   ↳ 2026-11-28 19:24 davxy: JAM Lean has been added to the STF fuzzer target list starting with GP 0.8.1. I'm eager to try it out!
 The tracking issue is the one linked by ascriv
 
+2026-12-02 13:40 ascriv: https://github.com/ascrivener/jam-rs-verified
+
+a proof of concept of what we can do with a lean spec: full block import (GP v0.8.1), including the crypto implementations, pvm, etc, in rust, proven equivalent to the lean spec (jam-lean). only lean's three standard axioms; you can re-check it yourself in ~15 min: https://github.com/ascrivener/jam-rs-verified/blob/main/VERIFY.md
+
+some caveats:
+
+* proven from source using Aeneas, not from binary (but binary proofs seem feasible in the near future)
+* holds for any starting state satisfying a stated invariant (not yet proved for a real genesis), under per-block bounds that hold unless the privileged manager sets absurd always-accumulate gas
+* not optimised. for example, each accumulation round is done in series.
+* trusts rustc, llvm, aeneas/charon, the lean kernel, and that jam-lean is a correct model
+
+it also passes all 1000 v0.8.1 trace blocks and is a conformance fuzzer target [edited]
