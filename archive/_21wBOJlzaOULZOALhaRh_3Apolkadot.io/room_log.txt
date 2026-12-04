@@ -1,5 +1,5 @@
 # room: #jam:polkadot.io
-# exported: 2026-12-03 03:24 UTC
+# exported: 2026-12-04 03:19 UTC
 2024-04-20 02:08 johnjiao123: 
 2024-04-20 02:09 johnjiao123: 
 2024-05-30 21:48 nradko: Hey everyone,
@@ -14606,3 +14606,51 @@ some caveats:
 * trusts rustc, llvm, aeneas/charon, the lean kernel, and that jam-lean is a correct model
 
 it also passes all 1000 v0.8.1 trace blocks and is a conformance fuzzer target [edited]
+2026-12-03 19:06 shimonchick: With the RSA/ECDSA speculation driving all major blockchains down because of FUD, would it be too late for JAM to incorporate post-quantum and promote itself as something that stands out? (Same way we have ipv6 and quic on day 1)
+2026-12-03 19:09 torsten: Too early for details but we take it seriously.
+2026-12-03 19:29 abutlabs: One place to start that doesn't touch consensus: post-quantum signature verification as host calls (ML-DSA / SLH-DSA), so services can adopt it early. I did something similar for BN254/BLS12-381/Grumpkin in JIP-8 and have it running end to end with Aztec on a testnet: 
+
+https://github.com/polkadot-fellows/JIPs/pull/25. 
+
+Would be fun to prototype a PQ version with other JAM teams
+
+ 
+2026-12-03 19:33 shimonchick: If ECC was rekt, our consensus doesn't work fundamentally, no?
+2026-12-03 19:40 abutlabs: I guess so... Proof-of-concepting PQ verification as host calls is a cheap way to find out what it would cost to put into consensus later, and it gets JAM teams ready for it.
+
+Probably worth walking down a few different research paths before we find out whether global encryption breaks
+2026-12-03 19:44 shimonchick: Personally, Im still not sure if it's a marketing plot, as so far I've only heard from American CEOs posting about it. Does anyone know if KOLs at the other end of the globe also call out?
+2026-12-03 19:46 bkchr: I personally doubt that they crack everything. Time will probably going down, but it will not be minutes. 
+2026-12-03 19:46 bkchr: But maybe I'm just coping 
+2026-12-03 20:00 ascriv: the result they gave is totally impractical even if quantum computers were scalable, and only affects certain quantum algorithms. 
+
+I think people are also overlooking the possibility that AI will prove unconditional computational hardness results for cryptographic primitives. The recent VP != VNP breakthrough suggests some hardness results may finally be within reach [edited]
+2026-12-03 20:02 bkchr: The question is what do they define as "within reach" 
+2026-12-03 20:05 ascriv: i’d bet we get a one way function within a couple years, but time will tell
+2026-12-03 20:06 shimonchick: I mean if it was only the 2^1000 qubit finding, why would NSA do a press release? Some info must be withheld, no?
+2026-12-03 20:08 ascriv: it’s possible
+2026-12-03 20:09 xlchen: there is a big difference between it is broken today and we believe it will break within next 5 years
+it will take many years for the industry to migrate such fundamental infra so get everyone to act today is a sensible thing, but that doesn't mean we cancel all holiday and start migrating non stop
+2026-12-03 20:11 bkchr: Yeah and even a reasonable speedup can still bring problems for systems that are not upgrading or whatever 
+2026-12-03 20:12 xlchen: one key take for me is we need to ensure the crypto are upgradable. we can't assume it will work for next 20 years. we hardly can predict what new thing will come up in next year
+2026-12-03 20:13 ascriv: also maybe do what banks do and not rely on one type of encryption, instead do a mix of elliptic curve and lattice based, maybe [edited]
+2026-12-03 20:14 dakkk: From my perspective which I'm involved in quantum computing for years, QC companies are failing all the roadmaps, and it is also in doubt if they will ever be capable of scaling a QC. Preparing for a switch is ok, but no reason to rush for a migration imo
+2026-12-03 20:18 xlchen: yeah. no need to make decision today. we still have time. but it is something we all should start thinking about and start acting on as one of the main task for 2027
+2026-12-03 20:19 abutlabs: Worth noting JAM isn't live and isn't a migration yet. It's a design choice. Not necessarily PQ on day 1 but launching with versioned key and signature types and a defined rotation path would be cheap now and very expensive to retrofit
+2026-12-03 20:20 shimonchick: Exactly 
+2026-12-03 20:24 dakkk: You're right, and maybe it would also be a good "marketing" move 
+2026-12-03 20:31 dave: Why expensive to retrofit? From the JAM perspective we can just say at block X the relevant things transition to a new signature scheme. Switching signature scheme is much harder for the things built on top of JAM, as they are likely to have more public keys in state, eg account keys. At the JAM level I think we just have the validator keys really.
+2026-12-03 20:33 xlchen: upgrade everything at block X is the hard thing to do, because that will require store more public keys in state (old and new)
+2026-12-03 20:33 dave: My point is that there are almost no public keys in JAM state from the perspective of the low-level protocol, just validator keys
+2026-12-03 20:34 dave: Compared to trying to get everyone to change their account keys changing the validator keys is trivial
+2026-12-03 20:35 xlchen: yes the validator keys. that's why versioning helps so we can ask everyone to upgrade, and that doesn't need to happen at the exact same block
+2026-12-03 20:36 bkchr: You will still need to coordinate when the new keys can be used 
+2026-12-03 20:36 dave: Validator election will be managed by a parachain service, from the JAM perspective it is simplest to just say that at a certain block the new keys get used
+2026-12-03 20:38 xlchen: the point is not rotate keys, but change the algorithm. for example we are using ed25519 and that's the one likely broken. it is used by QUIC and many other places. we can't just change it to RSA or something else at block X. not without lot more complicated work
+2026-12-03 20:40 dave: I mean you need to implement support for the new algorithm, then why can it not just be enabled at a particular block? Like after block X if you call `designate` it has to be with the new key type
+2026-12-03 20:41 dave: Realistically this has to be done anyway as we are not going to have figured out how to make a new sig scheme work before launch anyway, so it will not be defined how it is supposed to work
+2026-12-03 20:41 xlchen: it can be done. sure. all I am say it need lot more complicated work. networking relies on ed25519 and that's a offline thing. disconnect all nodes at a particular point of time (with varying accuracy) isn't sounding good
+2026-12-03 20:42 dave: Networking would work as it does now presumably, where new validators form connections in advance of when they are needed
+2026-12-03 20:42 xlchen: I think we just need to add migration key schema to one of the requirements and do some practice run and ensure we think about it now, not the day it we decided to do the migration. [edited]
+2026-12-03 20:43 shimonchick: TLS 1.3 supports PQ in its negotiation, right?
+2026-12-03 21:03 dave: We can probably add a byte at the start of each validator set in the state and as an argument to `designate` to say the expected key type. I can agree that this would probably make migration a bit easier. I do not think retrofitting that would be the hard part though :P
