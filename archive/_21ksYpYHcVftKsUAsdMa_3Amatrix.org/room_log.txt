@@ -1,5 +1,5 @@
 # room: #jam-conformance:matrix.org
-# exported: 2026-12-13 03:22 UTC
+# exported: 2026-12-14 03:24 UTC
 2025-08-20 15:56 erin: tomusdrw: i've set up the archiver to archive this also, so hopefully will be up starting tomorrow
 2025-08-21 06:33 ascriv: https://github.com/davxy/jam-conformance/issues/26 should we not discourage open source implementations (for now)? [edited]
 2025-08-21 10:27 oliver.tale-yazdi: I think open source repos are fine. Other implementors are just not supposed to look at it
@@ -2844,3 +2844,4 @@ If your implementation supports 0.8.1, please leave a message in your https://gi
 The next fuzzer traces will follow the [fuzz] spec: https://github.com/jam-conformance/jam-fuzzing/issues/215. Please make sure your implementation supports it
 
 2026-12-12 17:13 davxy: First experiments with refine support in the fuzzer: https://github.com/jam-conformance/jam-fuzzing/pull/214
+2026-12-13 15:54 philoniare: Jan Bujak: would be great if you could take a look at https://github.com/paritytech/polkavm/pull/466 whenever you can, we've encountered it in one of our refine test vectors. Thanks
