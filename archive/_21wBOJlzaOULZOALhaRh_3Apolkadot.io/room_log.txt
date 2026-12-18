@@ -1,5 +1,5 @@
 # room: #jam:polkadot.io
-# exported: 2026-12-17 03:15 UTC
+# exported: 2026-12-18 03:16 UTC
 2024-04-20 02:08 johnjiao123: 
 2024-04-20 02:09 johnjiao123: 
 2024-05-30 21:48 nradko: Hey everyone,
@@ -14669,3 +14669,25 @@ Changes are highlighted on both sides and the two PDFs scroll together. If it ma
  I'd love the peer + parity back and forth on building apps as possible pre JAM but didn't find a discord for it 
 2026-12-08 01:47 abutlabs: 
 2026-12-08 06:12 bill: https://matrix.to/#/#substratedevs:matrix.org ?
+2026-12-17 19:34 danicuki: Hi all. [Luke_Jamixir](https://matrix.to/#/@luke_jamixir:matrix.org) proposed a nice interface for sharing PVM binaries between teams. We are already using this interface in a new dev kit we are working on. 
+
+Please take a look, comment and, if possible, implement it on your PVMs. 
+
+https://github.com/polkadot-fellows/JIPs/pull/31
+2026-12-17 19:39 danicuki: Here is our jam-ports project that uses JIP-9, with lots of examples to play with:
+
+https://github.com/jamixir/jam-ports
+2026-12-17 19:40 bkchr: > <@danicuki:matrix.org> Hi all. [Luke_Jamixir](https://matrix.to/#/@luke_jamixir:matrix.org) proposed a nice interface for sharing PVM binaries between teams. We are already using this interface in a new dev kit we are working on. 
+> 
+> Please take a look, comment and, if possible, implement it on your PVMs. 
+> 
+> https://github.com/polkadot-fellows/JIPs/pull/31
+
+Why not just use the standard host functions provided by JAM itself? 
+2026-12-17 20:32 danicuki: do you mean the inner-PVM host calls? (machine/peek/poke/pages/invoke/expunge): JIP-9 deliberately mirrors them almost 1:1 (pvm_new, pvm_read, pvm_write, pvm_set_access/pvm_zero, pvm_run, pvm_free). But those only exist for a service running in refine on a node. A test runner, fuzzer or debugger on a dev machine is native code, not a PVM guest, so it can't call them. JIP-9 is essentially that same API exposed in C to native tooling.
+2026-12-17 20:36 bkchr: Yes, I meant the inner PVM host calls. If you just reuse the same names, you could write compatible code that runs as a test runner on inside a PVM instance :D Maybe overkill, but I still think naming should be mirrored? 
+2026-12-17 21:03 danicuki: Fair point. Where the semantics match 1:1 (machine, peek, poke, expunge, and compile), mirroring the GP names makes sense.
+
+There are some finer-grained calls are there on purpose, though. A node or tool also drives the top-level machine, and no host call covers that: creating it from a standard program, checking that memory is writable before any side effect, reading registers and the pc for host calls and debugging. Our node builds invoke and pages out of these primitives. So I'd see the exact GP host-call semantics as an optional layer on top, which would still give you the "same runner code inside and outside a PVM" property.
+
+Can we continue the discussion on the PR so the reasoning is in one place https://github.com/polkadot-fellows/JIPs/pull/31
