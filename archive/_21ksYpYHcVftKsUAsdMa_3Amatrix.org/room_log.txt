@@ -1,5 +1,5 @@
 # room: #jam-conformance:matrix.org
-# exported: 2026-12-18 03:16 UTC
+# exported: 2026-12-19 03:15 UTC
 2025-08-20 15:56 erin: tomusdrw: i've set up the archiver to archive this also, so hopefully will be up starting tomorrow
 2025-08-21 06:33 ascriv: https://github.com/davxy/jam-conformance/issues/26 should we not discourage open source implementations (for now)? [edited]
 2025-08-21 10:27 oliver.tale-yazdi: I think open source repos are fine. Other implementors are just not supposed to look at it
@@ -2849,3 +2849,8 @@ The next fuzzer traces will follow the [fuzz] spec: https://github.com/jam-confo
 It summarizes the jam-fuzzing data: which teams take part and since when, declared GP versions, pass rates per version and trace, and block import times.
   ↳ 2026-12-15 18:04 philoniare: Can we get 0.8.1 perf results? [edited]
 2026-12-15 18:02 philoniare: 
+2026-12-18 16:36 rustybot: @room updated https://mildentropy.github.io/jam-observatory/ 
+with 0.8.1 perf results
+  ↳ 2026-12-18 16:53 jaymansfield: Thanks for this. Would be great to see polkajam included in the performance table to see how everyone compares.
+2026-12-18 16:37 rustybot: benchmarks environment: https://github.com/mildentropy/jam-fuzzing/blob/benches/benchmarks/0.8.1/bench-env.md
+2026-12-18 16:40 rustybot: https://github.com/jam-conformance/jam-fuzzing/pull/245
