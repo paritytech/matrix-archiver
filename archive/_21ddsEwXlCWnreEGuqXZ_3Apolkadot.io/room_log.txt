@@ -1,5 +1,5 @@
 # room: #graypaper:polkadot.io
-# exported: 2026-12-22 03:17 UTC
+# exported: 2026-12-23 03:16 UTC
 2024-04-17 20:29 syed: https://matrix.to/#/!hyzRkDqDthePbodYFz:parity.io/$f_DMsIEcDXZegw6Sabnehzc-LrdDQkmq5MbxDDyoZxY?via=parity.io&via=web3.foundation
 
 2024-04-17 20:29 syed: 
@@ -7257,3 +7257,15 @@ Wouldn't removing the report from \(\omega\) be enough to prevent any accumulati
 2026-12-04 07:30 danicuki: GM all. You must probably be aware of the recent debate about crypto systems need to be quantum resistant and AI labs pushing for it. Wouldn’t be the case to assume this is a lost battle by now and change JAM to be quantum resistant from day 1? 
 2026-12-04 07:34 bill: I'm not familiar with the details, but I think Jeff (Parity) is already thinking of cryptography in JAM, so maybe good to bring him into the conversation ( https://forum.polkadot.network/t/our-post-quantum-and-ai-resilience-transition-after-the-advances-in-nov-2026/19829 )
 2026-12-04 07:35 bkchr: Check the discussion in let's jam 
+2026-12-22 19:18 ascriv: Possible DoS in the Gray Paper (v0.8.1): accumulation rounds are under-priced
+
+A service can defer-transfer its remaining gas to itself and accumulate again every round of Δ₊. Transferred gas goes back into g*, so a block can run about fuel / 731 rounds, each a fresh Ψ_A that costs no gas to start. One ordinary report (G_A = 47M) gives about 64k rounds, and a full block about 2·10⁷ rounds: from minutes to about 3 h on the five implementations we measured, against the 3.5 s that G_T is meant to represent. No privilege is needed. Details: https://github.com/gavofyork/graypaper/issues/614 [edited]
+2026-12-22 19:19 dave: Yeah the transfer gas cost doesn't currently account for this, known issue
+2026-12-22 19:20 ascriv: great. is there an existing tracking issue? [edited]
+2026-12-22 19:21 dave: You can also force compilation of many different services doing this, which doesn't really work with the free compilation we have now
+2026-12-22 19:29 dave: Possibly not in the GP repo. Parity commissioned an audit of the GP and this is one of the issues that was raised, these issues ended up in our internal "audit findings" repo rather than the public GP repo. In general we are still working on the gas model and there are some holes like this with what is currently spec'd in the GP. I think transfer costs and compilation costs (which are mostly an issue because of transfers) are the main ones, but we're also working on improvements to get gas costs closer to reality...
+2026-12-22 19:34 dave: Will leave your issue open in the GP repo for tracking this there, thanks for filing!
+2026-12-22 21:18 ascriv: > <@dave:parity.io> Will leave your issue open in the GP repo for tracking this there, thanks for filing!
+
+Related, and outside transfers/compilation: fetch cases 8 and 9 (auth config/token) have no per-byte rate, but the token can be ~13.8 MB, and https://github.com/gavofyork/graypaper/issues/519's re-pricing keeps them at rate 0. https://github.com/gavofyork/graypaper/issues/615
+2026-12-22 21:34 dave: Thanks! Will investigate...
