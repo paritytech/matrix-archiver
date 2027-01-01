@@ -18,7 +18,7 @@ a:hover{color:#90caf9}
 em{font-style:italic}
 </style>
 <h1>#jam-conformance:matrix.org</h1>
-<p><small>last updated 2026-12-31 03:18 UTC</small></p>
+<p><small>last updated 2027-01-01 03:19 UTC</small></p>
 <p><a href='room_log.txt'>⇩ plaintext</a> · <a href='../../'>⇦ all rooms</a></p>
 <hr>
 <div class='msg'><a class='ts' href='#$_9hLINsChVG8rufQkmbqp-fIbsNyK1YqpS3C9S7QZHU'>#</a> <a class='ts' name='$_9hLINsChVG8rufQkmbqp-fIbsNyK1YqpS3C9S7QZHU' href='https://matrix.to/#/!ksYpYHcVftKsUAsdMa:matrix.org/$_9hLINsChVG8rufQkmbqp-fIbsNyK1YqpS3C9S7QZHU' target='_blank'>2025-08-20 15:56</a>&ensp;<span class='u' style='color:#787fdf'>erin</span>: tomusdrw: i&#x27;ve set up the archiver to archive this also, so hopefully will be up starting tomorrow</div>
@@ -2842,3 +2842,74 @@ with 0.8.1 perf results</div>
 <div class='msg'><a class='ts' href='#$cYxYN5wZI78CiDHcyDhKurDRmLtT8S8lzfBXdB9xh9k'>#</a> <a class='ts' name='$cYxYN5wZI78CiDHcyDhKurDRmLtT8S8lzfBXdB9xh9k' href='https://matrix.to/#/!ksYpYHcVftKsUAsdMa:matrix.org/$cYxYN5wZI78CiDHcyDhKurDRmLtT8S8lzfBXdB9xh9k' target='_blank'>2026-12-18 16:40</a>&ensp;<span class='u' style='color:#b332c3'>rustybot</span>: <a href="https://github.com/jam-conformance/jam-fuzzing/pull/245" rel="noopener" target="_blank">https://github.com/jam-conformance/jam-fuzzing/pull/245</a></div>
 <div class='msg'><a class='ts' href='#$dvuegQROKmnQiMa5zVAX6jOao60nyYh--kK9H8c7htA'>#</a> <a class='ts' name='$dvuegQROKmnQiMa5zVAX6jOao60nyYh--kK9H8c7htA' href='https://matrix.to/#/!ksYpYHcVftKsUAsdMa:matrix.org/$dvuegQROKmnQiMa5zVAX6jOao60nyYh--kK9H8c7htA' target='_blank'>2026-12-28 11:39</a>&ensp;<span class='u' style='color:#c9419d'>davxy</span>: @room **PSA:** In case you haven&#x27;t noticed, you can replay any fuzzer trace using the <a href="https://github.com/jam-conformance/jam-fuzzing/tree/main/replay" rel="noopener" target="_blank">replay tool</a>.
 This should allow you to independently reproduce failed traces from fuzzing reports, as well as benchmark your own implementation (and others). <span class="edited">(edited)</span></div>
+<div class='msg'><a class='ts' href='#$rAIgA4_OREnj5SubskjfAKKPwmHP4r21g3CfZoqVOcc'>#</a> <a class='ts' name='$rAIgA4_OREnj5SubskjfAKKPwmHP4r21g3CfZoqVOcc' href='https://matrix.to/#/!ksYpYHcVftKsUAsdMa:matrix.org/$rAIgA4_OREnj5SubskjfAKKPwmHP4r21g3CfZoqVOcc' target='_blank'>2026-12-31 17:54</a>&ensp;<span class='u' style='color:#6c52d6'>javier</span>: Hi all, I had been working on the <a href="https://github.com/paritytech/jam-m2-conformance" rel="noopener" target="_blank">JAM M2 harness</a> and the current state of the project allow to add teams to run agains the conformance suite. Here an small recap of how this works and how you can add your team to the workflow.
+
+`<pre><code class='md'>[jam-m2-conformance](https://github.com/paritytech/jam-m2-conformance) runs your node as one
+of six tiny-spec validators, emulates the other five over JAMNP-S, and checks every block and
+off-chain artefact it produces against the polkajam `hazmat` reference engine.
+
+The emulated side is an independent implementation of `jam-np/simple.md`, not polkajam&#x27;s
+networking stack, so a disagreement is evidence about the protocol rather than about one
+codebase. Every check cites the line it grades, and every run keeps the trace it judged.
+
+Results, per team and per lane: **https://paritytech.github.io/jam-m2-conformance/**
+
+## What your image has to do
+
+The harness starts your node. It does not attach to one you are already running. Your image is
+launched on the host network with the session directory bind-mounted at the same path it has
+outside, so the paths it hands you are true inside the container:
+
+| variable | meaning |
+|---|---|
+| `JAM_M2=1` | conformance mode |
+| `JAM_M2_SPEC` | path to the chain spec, M2 standard format |
+| `JAM_M2_ED25519_SECRET`, `JAM_M2_BANDERSNATCH_SECRET` | hex, 32 bytes each |
+| `JAM_M2_LISTEN` | `[::]:&lt;port&gt;` to listen on |
+| `JAM_M2_PUBLIC_ADDR` | `&lt;ipv6&gt;:&lt;port&gt;` as carried in genesis metadata |
+| `JAM_M2_DATA_PATH`, `JAM_M2_LOG_LEVEL` | as in M1 |
+
+Build for `linux/amd64`: the runners are x86_64.
+
+## Run it yourself first
+
+</code></pre>sh
+cargo build --workspace
+./scripts/prepare-nut.sh
+
+JAM_M2_IMAGE=ghcr.io/&lt;you&gt;/&lt;node&gt;:&lt;tag&gt; \
+cargo run -p m2-runner -- --preset docker --session-dir sessions/&lt;you&gt;-1 \
+  --seed 1 --validator-index 5 --base-port 40000 \
+  --startup-timeout 60 --observe-secs 300 --lanes n0,n1,n2
+`<pre><code class=''>
+`RUNNING.md` lists what polkajam itself still fails, so you can tell an open node defect from
+your checkout being wrong.
+
+## Add yourself to the workflow
+
+One PR, four lines in the `nut` matrix of `.github/workflows/m2-conformance.yml`:
+
+</code></pre>yaml
+          - name: &lt;your-node&gt;
+            build_from_dist: false
+            image: ghcr.io/&lt;you&gt;/&lt;node&gt;:&lt;tag&gt;
+            container_args: &quot;&quot;
+```
+
+<code>container_args</code> are extra flags for <code>docker run</code>, empty unless your node needs something from
+the host. Make the package public, or the pull fails and the row grades nothing.
+
+Runs are manual. The default grades <code>n0,n1,n2,n3,n4,n6</code>; N5 is left out while two of its rows
+are standing upstream divergences, and N7 wants a run of its own. If your node needs longer than
+60 s to listen, say so in the PR and dispatch with a larger <code>startup_timeout</code>.
+
+## Reading what comes back
+
+A **hard** failure is a conformance defect. A **soft** finding is a divergence the suite records
+without failing the run. A row can also be unexercised, which is reported as such rather than as
+a pass. Each row links to the run&#x27;s artifacts: the node&#x27;s stdout and stderr, the runner log, and
+every framed message in <code>traces/</code>.
+ <span class="edited">(edited)</span></div>
+<div class='msg reply'><a class='ts' href='#$YE6zAKC1gpdWn78FgWUhGaQ9iuLg8zKjxsaevqKnayk'>#</a> <a class='ts' name='$YE6zAKC1gpdWn78FgWUhGaQ9iuLg8zKjxsaevqKnayk' href='https://matrix.to/#/!ksYpYHcVftKsUAsdMa:matrix.org/$YE6zAKC1gpdWn78FgWUhGaQ9iuLg8zKjxsaevqKnayk' target='_blank'>2026-12-31 18:12</a>&ensp;<span class='u' style='color:#cf85c2'>shimonchick</span>: Nice to see. I will add pbnjam start of 27 🙂</div>
+<div class='msg reply'><a class='ts' href='#$VKkFWYIquy7aN5uLOqkBhQlRS_BQZofyNvubLu_JbWQ'>#</a> <a class='ts' name='$VKkFWYIquy7aN5uLOqkBhQlRS_BQZofyNvubLu_JbWQ' href='https://matrix.to/#/!ksYpYHcVftKsUAsdMa:matrix.org/$VKkFWYIquy7aN5uLOqkBhQlRS_BQZofyNvubLu_JbWQ' target='_blank'>2026-12-31 21:47</a>&ensp;<span class='u' style='color:#d470bf'>jaymansfield</span>: Thanks Javier - OoO 4th Jan. Added the environment variables about two weeks ago to my node to get a head start when this was available. I just opened two potential harness issues in the repo. <span class="edited">(edited)</span></div>
+<div class='msg reply'><a class='ts' href='#$tNczfQk-mGWBvJdnVBjwYUE_xhUP3U1jzP1c70W6FoM'>#</a> <a class='ts' name='$tNczfQk-mGWBvJdnVBjwYUE_xhUP3U1jzP1c70W6FoM' href='https://matrix.to/#/!ksYpYHcVftKsUAsdMa:matrix.org/$tNczfQk-mGWBvJdnVBjwYUE_xhUP3U1jzP1c70W6FoM' target='_blank'>2026-12-31 21:58</a>&ensp;<span class='u' style='color:#6c52d6'>javier</span>: Thanks for the feedback! I will check those _asap_</div>
