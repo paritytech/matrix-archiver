@@ -1,5 +1,5 @@
 # room: #jam:polkadot.io
-# exported: 2027-01-01 03:18 UTC
+# exported: 2027-01-02 03:15 UTC
 2024-04-20 02:08 johnjiao123: 
 2024-04-20 02:09 johnjiao123: 
 2024-05-30 21:48 nradko: Hey everyone,
@@ -14706,3 +14706,4 @@ I'm sure you've all figured out your own way by now, but I hope you'll find it u
 2026-12-30 15:43 danicuki: It worked really well. Thanks for this setup. It would be nice to have something in a single shot: just transform HOLLAR into USDT on asset hub, without having to approve 3 steps. Approve once and the "under the hood" stuff is transparent to the end use. 
 2026-12-30 15:49 luke_jamixir: Thanks. I will add an option to "single shot" it. 
 2026-12-30 16:36 luke_jamixir: one click option is live
+2027-01-01 04:17 philoniare: https://csrc.nist.gov/projects/crypto-transitions/timelines
